@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}EcoAlerta — Problemas Urbanos{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <h1>Sua cidade merece<br><span>cuidado e atenção</span></h1>
+  <p>Reporte problemas urbanos, acompanhe o status e ajude a construir uma cidade melhor.</p>
+  <a href="{{ url_for('registrar') }}" class="btn btn-primary">➕ Registrar Problema</a>
+</div>
+
+<!-- Filters -->
+<form method="get" class="filter-bar">
+  <select name="categoria" onchange="this.form.submit()">
+    <option value="">📂 Todas categorias</option>
+    {% for c in categories %}
+      <option value="{{ c }}" {% if sel_cat==c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="status" onchange="this.form.submit()">
+    <option value="">🔘 Todos status</option>
+    {% for key,(ico,label) in status_labels.items() %}
+      <option value="{{ key }}" {% if sel_st==key %}selected{% endif %}>{{ ico }} {{ label }}</option>
+    {% endfor %}
+  </select>
+  {% if sel_cat or sel_st %}
+    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">✕ Limpar filtros</a>
+  {% endif %}
+  <span style="margin-left:auto;color:var(--muted);font-size:.85rem">{{ problems|length }} registro(s)</span>
+</form>
+
+{% if problems %}
+  {% for p in problems %}
+    {% set ico, lbl = status_labels[p.status] %}
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem">
+        <div>
+          <span class="badge badge-cat">{{ p.categoria }}</span>
+          <span class="badge badge-{{ p.status }}" style="margin-left:.4rem">{{ ico }} {{ lbl }}</span>
+        </div>
+        <span style="color:var(--muted);font-size:.8rem">🕐 {{ p.criado_em }}</span>
+      </div>
+      <p style="margin:.8rem 0 .4rem;font-size:.97rem">{{ p.descricao }}</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
+        <span style="color:var(--muted);font-size:.83rem">📍 {{ p.localizacao }}</span>
+        <a href="{{ url_for('detalhe', pid=p.id) }}" class="btn btn-ghost btn-sm">Ver detalhes →</a>
+      </div>
+    </div>
+  {% endfor %}
+{% else %}
+  <div class="empty">
+    <div class="ico">🔍</div>
+    <p>Nenhum problema encontrado{% if sel_cat or sel_st %} com esses filtros{% endif %}.</p>
+    {% if sel_cat or sel_st %}
+      <a href="{{ url_for('index') }}" class="btn btn-ghost" style="margin-top:1rem">Ver todos</a>
+    {% else %}
+      <a href="{{ url_for('registrar') }}" class="btn btn-primary" style="margin-top:1rem">Registrar o primeiro</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

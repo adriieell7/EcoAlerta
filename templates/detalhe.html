@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Problema #{{ p.id }} — EcoAlerta{% endblock %}
+{% block content %}
+
+{% set ico, lbl = status_labels[p.status] %}
+
+<div style="margin-bottom:1rem">
+  <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">← Voltar</a>
+</div>
+
+<div class="card" style="max-width:700px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;margin-bottom:1.2rem">
+    <div>
+      <h1 style="font-family:var(--font-head);font-size:1.4rem;font-weight:800">
+        Problema #{{ p.id }}
+      </h1>
+      <div style="margin-top:.5rem">
+        <span class="badge badge-cat">{{ p.categoria }}</span>
+        <span class="badge badge-{{ p.status }}" style="margin-left:.4rem">{{ ico }} {{ lbl }}</span>
+      </div>
+    </div>
+    <span style="color:var(--muted);font-size:.83rem">🕐 {{ p.criado_em }}</span>
+  </div>
+
+  <div style="margin-bottom:1rem">
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.3rem;font-weight:500">DESCRIÇÃO</div>
+    <p style="font-size:.97rem;line-height:1.7">{{ p.descricao }}</p>
+  </div>
+
+  <div style="margin-bottom:1rem">
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.3rem;font-weight:500">LOCALIZAÇÃO</div>
+    <p>📍 {{ p.localizacao }}</p>
+    {% if p.latitude and p.longitude %}
+      <p style="color:var(--muted);font-size:.83rem">🌐 {{ p.latitude }}, {{ p.longitude }}</p>
+      <a href="https://maps.google.com/?q={{ p.latitude }},{{ p.longitude }}" target="_blank"
+         class="btn btn-ghost btn-sm" style="margin-top:.5rem">Abrir no Maps 🗺</a>
+    {% endif %}
+  </div>
+
+  {% if p.imagem %}
+    <div style="margin-top:1rem">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.5rem;font-weight:500">IMAGEM</div>
+      <img src="{{ url_for('static', filename='uploads/'+p.imagem) }}"
+           alt="Imagem do problema"
+           style="max-width:100%;max-height:350px;border-radius:12px;object-fit:cover"/>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Painel An — EcoAlerta{% endblock %}
+{% block content %}
+
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+  <h1 style="font-family:var(--font-head);font-size:1.8rem;font-weight:800">🛡 Painel Admin</h1>
+  <a href="{{ url_for('admin_logout') }}" class="btn btn-danger btn-sm">Sair</a>
+</div>
+
+<!-- Stats -->
+<div class="stats">
+  <div class="stat">
+    <div class="num">{{ total }}</div>
+    <div class="lbl">Total</div>
+  </div>
+  <div class="stat">
+    <div class="num" style="color:var(--yellow)">{{ pendente }}</div>
+    <div class="lbl">🟡 Pendentes</div>
+  </div>
+  <div class="stat">
+    <div class="num" style="color:var(--blue)">{{ analise }}</div>
+    <div class="lbl">🔵 Em análise</div>
+  </div>
+  <div class="stat">
+    <div class="num" style="color:var(--green)">{{ resolvido }}</div>
+    <div class="lbl">🟢 Resolvidos</div>
+  </div>
+</div>
+
+{% if problems %}
+<div class="card" style="padding:.5rem;overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Descrição</th>
+        <th>Categoria</th>
+        <th>Localização</th>
+        <th>Status</th>
+        <th>Data</th>
+        <th>Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for p in problems %}
+      {% set ico, lbl = status_labels[p.status] %}
+      <tr>
+        <td style="color:var(--muted);font-size:.8rem">#{{ p.id }}</td>
+        <td style="max-width:220px">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px">{{ p.descricao }}</div>
+          {% if p.imagem %}<span style="font-size:.72rem;color:var(--muted)">📸 foto</span>{% endif %}
+        </td>
+        <td><span class="badge badge-cat">{{ p.categoria }}</span></td>
+        <td style="color:var(--muted);font-size:.83rem;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ p.localizacao }}</td>
+        <td><span class="badge badge-{{ p.status }}">{{ ico }} {{ lbl }}</span></td>
+        <td style="color:var(--muted);font-size:.8rem;white-space:nowrap">{{ p.criado_em }}</td>
+        <td>
+          <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+            <!-- Status update -->
+            <form method="post" action="{{ url_for('admin_status', pid=p.id) }}" style="display:flex;gap:.3rem">
+              <select name="status" style="font-size:.75rem;padding:.25rem .5rem;border-radius:7px;min-width:120px">
+                {% for key,(sico,slbl) in status_labels.items() %}
+                  <option value="{{ key }}" {% if p.status==key %}selected{% endif %}>{{ sico }} {{ slbl }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-ghost btn-sm" title="Atualizar">✓</button>
+            </form>
+            <!-- Delete -->
+            <form method="post" action="{{ url_for('admin_delete', pid=p.id) }}"
+                  onsubmit="return confirm('Remover registro #{{ p.id }}?')">
+              <button type="submit" class="btn btn-danger btn-sm">🗑</button>
+            </form>
+            <!-- Detail -->
+            <a href="{{ url_for('detalhe', pid=p.id) }}" class="btn btn-ghost btn-sm">👁</a>
+          </div>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="empty">
+    <div class="ico">📭</div>
+    <p>Nenhum registro ainda.</p>
+  </div>
+{% endif %}
+{% endblock %}

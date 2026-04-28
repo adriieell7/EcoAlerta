@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}EcoAlerta{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --green:#00c98d;--green-dark:#00a574;--green-glow:rgba(0,201,141,.18);
+      --yellow:#ffd166;--blue:#4cc9f0;--red:#ff6b6b;
+      --bg:#0d1117;--surface:#161b22;--surface2:#1f2937;
+      --border:#2d3748;--text:#e2e8f0;--muted:#8892a4;
+      --radius:14px;--font-head:'Syne',sans-serif;--font-body:'DM Sans',sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;line-height:1.6}
+    a{color:var(--green);text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* NAV */
+    nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:.9rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);
+      position:sticky;top:0;z-index:100;backdrop-filter:blur(6px);
+    }
+    .logo{font-family:var(--font-head);font-weight:800;font-size:1.35rem;color:#fff;
+      display:flex;align-items:center;gap:.5rem;letter-spacing:-.5px}
+    .logo span{color:var(--green)}
+    nav ul{list-style:none;display:flex;gap:1rem;flex-wrap:wrap}
+    nav ul li a{
+      color:var(--muted);font-size:.9rem;font-weight:500;padding:.35rem .75rem;
+      border-radius:8px;transition:all .2s
+    }
+    nav ul li a:hover,nav ul li a.active{color:#fff;background:var(--surface2);text-decoration:none}
+
+    /* FLASH */
+    .flash-wrap{max-width:900px;margin:1.2rem auto;padding:0 1.5rem}
+    .flash{padding:.75rem 1.25rem;border-radius:var(--radius);font-size:.9rem;
+      margin-bottom:.5rem;display:flex;align-items:center;gap:.6rem}
+    .flash.success{background:rgba(0,201,141,.12);border:1px solid rgba(0,201,141,.35);color:var(--green)}
+    .flash.error{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:var(--red)}
+
+    /* MAIN */
+    main{max-width:1050px;margin:0 auto;padding:2rem 1.5rem}
+
+    /* CARDS */
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;transition:border-color .2s,box-shadow .2s}
+    .card:hover{border-color:var(--green);box-shadow:0 0 18px var(--green-glow)}
+
+    /* BADGES */
+    .badge{display:inline-flex;align-items:center;gap:.3rem;font-size:.78rem;font-weight:600;
+      padding:.2rem .65rem;border-radius:20px;white-space:nowrap}
+    .badge-pendente{background:rgba(255,209,102,.12);color:var(--yellow);border:1px solid rgba(255,209,102,.3)}
+    .badge-em_analise{background:rgba(76,201,240,.12);color:var(--blue);border:1px solid rgba(76,201,240,.3)}
+    .badge-resolvido{background:rgba(0,201,141,.12);color:var(--green);border:1px solid rgba(0,201,141,.3)}
+    .badge-cat{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+
+    /* BUTTONS */
+    .btn{display:inline-flex;align-items:center;gap:.45rem;cursor:pointer;border:none;
+      font-family:var(--font-body);font-size:.9rem;font-weight:500;border-radius:10px;
+      padding:.6rem 1.25rem;transition:all .18s;text-decoration:none}
+    .btn-primary{background:var(--green);color:#000}
+    .btn-primary:hover{background:var(--green-dark);color:#000;text-decoration:none}
+    .btn-ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+    .btn-ghost:hover{background:var(--border);text-decoration:none}
+    .btn-danger{background:rgba(255,107,107,.15);color:var(--red);border:1px solid rgba(255,107,107,.3)}
+    .btn-danger:hover{background:rgba(255,107,107,.3);text-decoration:none}
+    .btn-sm{font-size:.78rem;padding:.35rem .8rem;border-radius:7px}
+
+    /* FORMS */
+    .form-group{margin-bottom:1.2rem}
+    label{display:block;font-size:.85rem;font-weight:500;color:var(--muted);margin-bottom:.4rem}
+    input,select,textarea{
+      width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);
+      border-radius:10px;padding:.65rem .9rem;font-family:var(--font-body);font-size:.93rem;
+      outline:none;transition:border-color .2s
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--green)}
+    textarea{resize:vertical;min-height:110px}
+
+    /* GRID */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:620px){.grid2{grid-template-columns:1fr}}
+
+    /* HERO */
+    .hero{text-align:center;padding:3rem 1rem 2rem}
+    .hero h1{font-family:var(--font-head);font-size:2.6rem;font-weight:800;line-height:1.15;margin-bottom:.7rem}
+    .hero h1 span{color:var(--green)}
+    .hero p{color:var(--muted);max-width:500px;margin:0 auto 1.5rem}
+
+    /* FILTER BAR */
+    .filter-bar{display:flex;gap:.8rem;flex-wrap:wrap;margin-bottom:1.5rem;align-items:center}
+    .filter-bar select{width:auto;min-width:160px}
+
+    /* STATS ROW */
+    .stats{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
+    .stat{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--border);
+      border-radius:var(--radius);padding:1.1rem;text-align:center}
+    .stat .num{font-family:var(--font-head);font-size:2rem;font-weight:800}
+    .stat .lbl{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+
+    /* TABLE */
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th{text-align:left;padding:.7rem 1rem;color:var(--muted);font-weight:500;
+       border-bottom:1px solid var(--border)}
+    td{padding:.75rem 1rem;border-bottom:1px solid rgba(45,55,72,.6);vertical-align:middle}
+    tr:hover td{background:var(--surface2)}
+
+    .empty{text-align:center;color:var(--muted);padding:3rem 1rem}
+    .empty .ico{font-size:3rem;margin-bottom:.5rem}
+  </style>
+</head>
+<body>
+<nav>
+  <div class="logo">🌿 Eco<span>Alerta</span></div>
+  <ul>
+    <li><a href="{{ url_for('index') }}" {% if request.endpoint=='index' %}class="active"{% endif %}>🗂 Problemas</a></li>
+    <li><a href="{{ url_for('registrar') }}" {% if request.endpoint=='registrar' %}class="active"{% endif %}>➕ Registrar</a></li>
+    {% if session.admin %}
+      <li><a href="{{ url_for('admin_dashboard') }}" {% if request.endpoint=='admin_dashboard' %}class="active"{% endif %}>🛡 Admin</a></li>
+      <li><a href="{{ url_for('admin_logout') }}">Sair</a></li>
+    {% else %}
+      <li><a href="{{ url_for('admin_login') }}">🔐 Admin</a></li>
+    {% endif %}
+  </ul>
+</nav>
+
+<div class="flash-wrap">
+  {% for cat, msg in get_flashed_messages(with_categories=True) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer style="text-align:center;padding:2rem;color:var(--muted);font-size:.82rem;border-top:1px solid var(--border);margin-top:3rem">
+  EcoAlerta — Reporte, acompanhe e melhore sua cidade 🌱
+</footer>
+</body>
+</html>
